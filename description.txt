@@ -1,0 +1,97 @@
+Assignment Summary – Concurrency Safe Inventory Reservation
+Objective
+Implement a concurrency-safe inventory reservation system using Spring Boot + JPA
+Prevent overselling inventory during parallel requests
+Use pessimistic locking to ensure data consistency
+Main Requirements
+
+Create API:
+
+POST /api/reservations/reserve
+Complete reserve() method in ReservationServiceImpl
+
+Implement repository method using:
+
+@Lock(LockModeType.PESSIMISTIC_WRITE)
+Return:
+Success response when stock available
+Proper error when stock unavailable
+Business Logic Flow
+
+Inside one transaction:
+
+Load inventory with pessimistic write lock
+Check available quantity
+Decrement inventory if stock exists
+Save reservation
+Commit transaction
+API Contract
+
+Request:
+
+{
+ "sku":"ABC",
+ "quantity":1,
+ "customerId":123
+}
+
+Success Response:
+
+HTTP 200
+Returns reservation details
+
+Failure Response:
+
+HTTP 409 → Out of stock
+HTTP 400 → Validation error
+Acceptance Criteria
+
+Must use:
+
+Spring MVC
+Spring Data JPA
+H2 database
+Transaction management
+Pessimistic locking
+Concurrency Test Requirement
+
+Test scenario:
+
+50 parallel requests
+Inventory = 10
+
+Expected result:
+
+10 success reservations
+40 failures (out of stock)
+Final inventory = 0
+What Evaluators Check
+
+They want to see:
+
+Correct transaction handling
+
+Proper layering:
+
+Controller → Service → Repository → Model
+Proper validation & error handling
+Correct concurrency implementation
+Integration test proving correctness
+Key Learning Concept
+
+Why pessimistic locking:
+
+Prevents race conditions
+Ensures deterministic behavior
+Avoids retry complexity of optimistic locking
+Optional Enhancement
+Implement optimistic locking variant later (optional)
+Ultra-short version (for quick revision)
+
+If you want 5 line memory version:
+
+Build concurrency safe reservation API
+Use pessimistic locking to avoid overselling
+Implement transaction flow: lock → check → decrement → reserve
+Test with 50 parallel requests → only 10 succeed
+Prove correctness with integration test
